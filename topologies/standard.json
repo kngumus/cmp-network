@@ -1,0 +1,16 @@
+{
+  "description": "6-router reference topology (Kurose & Ross, Fig. 5.3)",
+  "nodes": ["u", "v", "w", "x", "y", "z"],
+  "links": [
+    {"a": "u", "b": "v", "cost": 2},
+    {"a": "u", "b": "x", "cost": 1},
+    {"a": "u", "b": "w", "cost": 5},
+    {"a": "v", "b": "x", "cost": 2},
+    {"a": "v", "b": "w", "cost": 3},
+    {"a": "x", "b": "w", "cost": 3},
+    {"a": "x", "b": "y", "cost": 1},
+    {"a": "w", "b": "y", "cost": 1},
+    {"a": "w", "b": "z", "cost": 5},
+    {"a": "y", "b": "z", "cost": 2}
+  ]
+}

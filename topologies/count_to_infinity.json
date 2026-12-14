@@ -1,0 +1,9 @@
+{
+  "description": "3-router topology used to demonstrate count-to-infinity (Kurose & Ross, Fig. 5.7)",
+  "nodes": ["x", "y", "z"],
+  "links": [
+    {"a": "x", "b": "y", "cost": 4},
+    {"a": "y", "b": "z", "cost": 1},
+    {"a": "x", "b": "z", "cost": 50}
+  ]
+}

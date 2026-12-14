@@ -1,0 +1,10 @@
+## Scenario 3 - Link cost modification
+route dijkstra u w
+## w-y becomes expensive (congested link): path to w must change
+cost w y 10
+route dijkstra u w
+route dijkstra u z
+## x-y also degrades
+cost x y 7
+route both u z
+compare u

@@ -1,0 +1,111 @@
+# topology: topologies/standard.json  |  script: scenarios/02_link_failure.txt
+
+SCENARIO 2 - LINK FAILURE (X-Y GOES DOWN)
+
+routing> route dijkstra u z
+== dijkstra from u ==
+u -> z: u -> x -> y -> z  (total cost 4)
+dijkstra: 6 nodes settled, 10 edge relaxations, 35.1 µs
+
+routing> link del x y
+link x-y removed
+
+routing> show
+Nodes (6): u, v, w, x, y, z
+Links (9):
++---+---+------+
+| A | B | Cost |
++---+---+------+
+| u | v | 2    |
+| u | w | 5    |
+| u | x | 1    |
+| v | w | 3    |
+| v | x | 2    |
+| w | x | 3    |
+| w | y | 1    |
+| w | z | 5    |
+| y | z | 2    |
++---+---+------+
+Connected components: 1
+
+routing> route both u z --trace
+== dijkstra from u ==
++------+--------+-----------+-----------+-----------+-----------+-----------+
+| Step | N'     | D(v),p(v) | D(w),p(w) | D(x),p(x) | D(y),p(y) | D(z),p(z) |
++------+--------+-----------+-----------+-----------+-----------+-----------+
+| 0    | u      | 2,u       | 5,u       | 1,u       | ∞         | ∞         |
+| 1    | ux     | 2,u       | 4,x       |           | ∞         | ∞         |
+| 2    | uxv    |           | 4,x       |           | ∞         | ∞         |
+| 3    | uxvw   |           |           |           | 5,w       | 9,w       |
+| 4    | uxvwy  |           |           |           |           | 7,y       |
+| 5    | uxvwyz |           |           |           |           |           |
++------+--------+-----------+-----------+-----------+-----------+-----------+
+[step 0] select u (D=0) -> N' = {u}
+    relax u->v: ∞ -> 2
+    relax u->w: ∞ -> 5
+    relax u->x: ∞ -> 1
+[step 1] select x (D=1) -> N' = {u, x}
+    relax x->w: 5 -> 4
+[step 2] select v (D=2) -> N' = {u, x, v}
+    no distance improved
+[step 3] select w (D=4) -> N' = {u, x, v, w}
+    relax w->y: ∞ -> 5
+    relax w->z: ∞ -> 9
+[step 4] select y (D=5) -> N' = {u, x, v, w, y}
+    relax y->z: 9 -> 7
+[step 5] select z (D=7) -> N' = {u, x, v, w, y, z}
+    no distance improved
+u -> z: u -> x -> w -> y -> z  (total cost 7)
+dijkstra: 6 nodes settled, 9 edge relaxations, 40.4 µs
+== bellman-ford from u ==
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+| Iter | D(u),p(u) | D(v),p(v) | D(w),p(w) | D(x),p(x) | D(y),p(y) | D(z),p(z) | updates |
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+| init | 0,-       | ∞         | ∞         | ∞         | ∞         | ∞         | -       |
+| 1    | 0,-       | 2,u       | 4,x       | 1,u       | 6,w       | 8,y       | 7       |
+| 2    | 0,-       | 2,u       | 4,x       | 1,u       | 5,w       | 7,y       | 2       |
+| 3    | 0,-       | 2,u       | 4,x       | 1,u       | 5,w       | 7,y       | 0       |
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+[iteration 1] 7 update(s)
+    relax u->v: ∞ -> 2
+    relax u->w: ∞ -> 5
+    relax u->x: ∞ -> 1
+    relax w->y: ∞ -> 6
+    relax w->z: ∞ -> 10
+    relax x->w: 5 -> 4
+    relax y->z: 10 -> 8
+[iteration 2] 2 update(s)
+    relax w->y: 6 -> 5
+    relax y->z: 8 -> 7
+[iteration 3] 0 update(s) -> no change, stop early
+u -> z: u -> x -> w -> y -> z  (total cost 7)
+bellman-ford: 3 iterations, 54 edge relaxations, 67.5 µs
+
+routing> compare u
++------+----------+--------------+---------------+-----------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path   | Cost check |
++------+----------+--------------+---------------+-----------+------------+
+| u    | 0        | 0            | u             | u         | OK         |
+| v    | 2        | 2            | u-v           | u-v       | OK         |
+| w    | 4        | 4            | u-x-w         | u-x-w     | OK         |
+| x    | 1        | 1            | u-x           | u-x       | OK         |
+| y    | 5        | 5            | u-x-w-y       | u-x-w-y   | OK         |
+| z    | 7        | 7            | u-x-w-y-z     | u-x-w-y-z | OK         |
++------+----------+--------------+---------------+-----------+------------+
+dijkstra: 6 nodes settled, 9 edge relaxations, 16.1 µs
+bellman-ford: 3 iterations, 54 edge relaxations, 46.1 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.
+
+routing> route dijkstra u
+== dijkstra from u ==
++-------------+----------+------+-----------------------+
+| Destination | Next hop | Cost | Path                  |
++-------------+----------+------+-----------------------+
+| v           | v        | 2    | u -> v                |
+| w           | x        | 4    | u -> x -> w           |
+| x           | x        | 1    | u -> x                |
+| y           | x        | 5    | u -> x -> w -> y      |
+| z           | x        | 7    | u -> x -> w -> y -> z |
++-------------+----------+------+-----------------------+
+dijkstra: 6 nodes settled, 9 edge relaxations, 14.1 µs

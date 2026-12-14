@@ -1,0 +1,9 @@
+## Scenario 1 - Standard topology (6 routers)
+show
+## Dijkstra with step-by-step trace from u
+route dijkstra u --trace
+## Bellman-Ford with iteration trace from u
+route bf u --trace
+## Both algorithms must agree on every cost
+compare u
+route both u z

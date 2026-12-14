@@ -1,0 +1,96 @@
+# topology: topologies/campus8.json  |  script: scenarios/08_scale.txt
+
+SCENARIO 8 - LOAD/SCALE VARIATION
+
+LARGER 8-ROUTER CAMPUS TOPOLOGY
+
+routing> show
+Nodes (8): ADMIN, CORE1, CORE2, DC, ENG, GUEST, LAB, SCI
+Links (11):
++-------+-------+------+
+| A     | B     | Cost |
++-------+-------+------+
+| ADMIN | CORE1 | 3    |
+| ADMIN | DC    | 4    |
+| CORE1 | CORE2 | 1    |
+| CORE1 | DC    | 2    |
+| CORE1 | ENG   | 2    |
+| CORE1 | SCI   | 4    |
+| CORE2 | DC    | 2    |
+| CORE2 | GUEST | 5    |
+| CORE2 | LAB   | 3    |
+| CORE2 | SCI   | 2    |
+| ENG   | LAB   | 6    |
++-------+-------+------+
+Connected components: 1
+
+routing> compare CORE1
++-------+----------+--------------+-------------------+-------------------+------------+
+| Dest  | Dijkstra | Bellman-Ford | Dijkstra path     | BF path           | Cost check |
++-------+----------+--------------+-------------------+-------------------+------------+
+| ADMIN | 3        | 3            | CORE1-ADMIN       | CORE1-ADMIN       | OK         |
+| CORE1 | 0        | 0            | CORE1             | CORE1             | OK         |
+| CORE2 | 1        | 1            | CORE1-CORE2       | CORE1-CORE2       | OK         |
+| DC    | 2        | 2            | CORE1-DC          | CORE1-DC          | OK         |
+| ENG   | 2        | 2            | CORE1-ENG         | CORE1-ENG         | OK         |
+| GUEST | 6        | 6            | CORE1-CORE2-GUEST | CORE1-CORE2-GUEST | OK         |
+| LAB   | 4        | 4            | CORE1-CORE2-LAB   | CORE1-CORE2-LAB   | OK         |
+| SCI   | 3        | 3            | CORE1-CORE2-SCI   | CORE1-CORE2-SCI   | OK         |
++-------+----------+--------------+-------------------+-------------------+------------+
+dijkstra: 8 nodes settled, 11 edge relaxations, 30.6 µs
+bellman-ford: 2 iterations, 42 edge relaxations, 41.9 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.
+
+routing> route dijkstra GUEST ADMIN --trace
+== dijkstra from GUEST ==
++------+----------------------------------------+-------------------+-------------------+-------------------+-------------+---------------+---------------+---------------+
+| Step | N'                                     | D(ADMIN),p(ADMIN) | D(CORE1),p(CORE1) | D(CORE2),p(CORE2) | D(DC),p(DC) | D(ENG),p(ENG) | D(LAB),p(LAB) | D(SCI),p(SCI) |
++------+----------------------------------------+-------------------+-------------------+-------------------+-------------+---------------+---------------+---------------+
+| 0    | GUEST                                  | ∞                 | ∞                 | 5,GUEST           | ∞           | ∞             | ∞             | ∞             |
+| 1    | GUEST,CORE2                            | ∞                 | 6,CORE2           |                   | 7,CORE2     | ∞             | 8,CORE2       | 7,CORE2       |
+| 2    | GUEST,CORE2,CORE1                      | 9,CORE1           |                   |                   | 7,CORE2     | 8,CORE1       | 8,CORE2       | 7,CORE2       |
+| 3    | GUEST,CORE2,CORE1,DC                   | 9,CORE1           |                   |                   |             | 8,CORE1       | 8,CORE2       | 7,CORE2       |
+| 4    | GUEST,CORE2,CORE1,DC,SCI               | 9,CORE1           |                   |                   |             | 8,CORE1       | 8,CORE2       |               |
+| 5    | GUEST,CORE2,CORE1,DC,SCI,ENG           | 9,CORE1           |                   |                   |             |               | 8,CORE2       |               |
+| 6    | GUEST,CORE2,CORE1,DC,SCI,ENG,LAB       | 9,CORE1           |                   |                   |             |               |               |               |
+| 7    | GUEST,CORE2,CORE1,DC,SCI,ENG,LAB,ADMIN |                   |                   |                   |             |               |               |               |
++------+----------------------------------------+-------------------+-------------------+-------------------+-------------+---------------+---------------+---------------+
+[step 0] select GUEST (D=0) -> N' = {GUEST}
+    relax GUEST->CORE2: ∞ -> 5
+[step 1] select CORE2 (D=5) -> N' = {GUEST, CORE2}
+    relax CORE2->CORE1: ∞ -> 6
+    relax CORE2->DC: ∞ -> 7
+    relax CORE2->LAB: ∞ -> 8
+    relax CORE2->SCI: ∞ -> 7
+[step 2] select CORE1 (D=6) -> N' = {GUEST, CORE2, CORE1}
+    relax CORE1->ADMIN: ∞ -> 9
+    relax CORE1->ENG: ∞ -> 8
+[step 3] select DC (D=7) -> N' = {GUEST, CORE2, CORE1, DC}
+    no distance improved
+[step 4] select SCI (D=7) -> N' = {GUEST, CORE2, CORE1, DC, SCI}
+    no distance improved
+[step 5] select ENG (D=8) -> N' = {GUEST, CORE2, CORE1, DC, SCI, ENG}
+    no distance improved
+[step 6] select LAB (D=8) -> N' = {GUEST, CORE2, CORE1, DC, SCI, ENG, LAB}
+    no distance improved
+[step 7] select ADMIN (D=9) -> N' = {GUEST, CORE2, CORE1, DC, SCI, ENG, LAB, ADMIN}
+    no distance improved
+GUEST -> ADMIN: GUEST -> CORE2 -> CORE1 -> ADMIN  (total cost 9)
+dijkstra: 8 nodes settled, 11 edge relaxations, 51.2 µs
+
+RANDOM CONNECTED GRAPHS OF GROWING SIZE (MEDIAN OF 5 RUNS)
+
+routing> bench 10,50,100,200,400,800,1600
++-------+-------+-------------+----------------+--------+----------+----------+-------------+
+| Nodes | Links | Dijkstra ms | Dijkstra relax | BF ms  | BF iters | BF relax | BF/Dijkstra |
++-------+-------+-------------+----------------+--------+----------+----------+-------------+
+| 10    | 29    | 0.024       | 29             | 0.085  | 3        | 174      | 3.5x        |
+| 50    | 149   | 0.137       | 149            | 0.553  | 4        | 1118     | 4.0x        |
+| 100   | 299   | 0.364       | 299            | 1.257  | 6        | 3383     | 3.4x        |
+| 200   | 599   | 0.612       | 599            | 1.894  | 5        | 4904     | 3.1x        |
+| 400   | 1199  | 1.406       | 1199           | 4.833  | 6        | 13321    | 3.4x        |
+| 800   | 2399  | 2.663       | 2399           | 10.898 | 7        | 30580    | 4.1x        |
+| 1600  | 4799  | 6.745       | 4799           | 26.113 | 9        | 76719    | 3.9x        |
++-------+-------+-------------+----------------+--------+----------+----------+-------------+
+(median of 5 runs per size, seed=42, costs 1-20, source R0)

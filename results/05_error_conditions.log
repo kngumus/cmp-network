@@ -1,0 +1,54 @@
+# topology: topologies/standard.json  |  script: scenarios/05_error_conditions.txt
+
+SCENARIO 5 - INVALID INPUT MUST BE REJECTED WITHOUT CRASHING
+
+routing> link add u u 3
+error: self-loops are not allowed
+
+routing> link add u v 4
+error: link u-v already exists (use 'cost' to modify it)
+
+routing> link add u q -1
+error: link cost must be a finite number in (0, 1000000], got -1.0
+
+routing> link add u q abc
+error: link cost must be a number, got 'abc'
+
+routing> link add u q nan
+error: link cost must be a finite number in (0, 1000000], got nan
+
+routing> cost u q 4
+error: unknown node 'q'
+
+routing> link del u z
+error: no link between 'u' and 'z'
+
+routing> route dijkstra nope
+error: unknown node 'nope'
+
+routing> route foo u
+error: algorithm must be one of: dijkstra, bf, both
+
+routing> node add bad!name
+error: invalid node name 'bad!name': use 1-32 chars of letters, digits, '_' or '-'
+
+routing> load does_not_exist.json
+error: topology file not found: does_not_exist.json
+
+THE TOPOLOGY IS UNCHANGED AFTER ALL ERRORS
+
+routing> compare u
++------+----------+--------------+---------------+---------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path | Cost check |
++------+----------+--------------+---------------+---------+------------+
+| u    | 0        | 0            | u             | u       | OK         |
+| v    | 2        | 2            | u-v           | u-v     | OK         |
+| w    | 3        | 3            | u-x-y-w       | u-x-y-w | OK         |
+| x    | 1        | 1            | u-x           | u-x     | OK         |
+| y    | 2        | 2            | u-x-y         | u-x-y   | OK         |
+| z    | 4        | 4            | u-x-y-z       | u-x-y-z | OK         |
++------+----------+--------------+---------------+---------+------------+
+dijkstra: 6 nodes settled, 10 edge relaxations, 27.8 µs
+bellman-ford: 2 iterations, 40 edge relaxations, 35.5 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.

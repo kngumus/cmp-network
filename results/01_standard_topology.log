@@ -1,0 +1,122 @@
+# topology: topologies/standard.json  |  script: scenarios/01_standard_topology.txt
+
+SCENARIO 1 - STANDARD TOPOLOGY (6 ROUTERS)
+
+routing> show
+Nodes (6): u, v, w, x, y, z
+Links (10):
++---+---+------+
+| A | B | Cost |
++---+---+------+
+| u | v | 2    |
+| u | w | 5    |
+| u | x | 1    |
+| v | w | 3    |
+| v | x | 2    |
+| w | x | 3    |
+| w | y | 1    |
+| w | z | 5    |
+| x | y | 1    |
+| y | z | 2    |
++---+---+------+
+Connected components: 1
+
+DIJKSTRA WITH STEP-BY-STEP TRACE FROM U
+
+routing> route dijkstra u --trace
+== dijkstra from u ==
++------+--------+-----------+-----------+-----------+-----------+-----------+
+| Step | N'     | D(v),p(v) | D(w),p(w) | D(x),p(x) | D(y),p(y) | D(z),p(z) |
++------+--------+-----------+-----------+-----------+-----------+-----------+
+| 0    | u      | 2,u       | 5,u       | 1,u       | ∞         | ∞         |
+| 1    | ux     | 2,u       | 4,x       |           | 2,x       | ∞         |
+| 2    | uxv    |           | 4,x       |           | 2,x       | ∞         |
+| 3    | uxvy   |           | 3,y       |           |           | 4,y       |
+| 4    | uxvyw  |           |           |           |           | 4,y       |
+| 5    | uxvywz |           |           |           |           |           |
++------+--------+-----------+-----------+-----------+-----------+-----------+
+[step 0] select u (D=0) -> N' = {u}
+    relax u->v: ∞ -> 2
+    relax u->w: ∞ -> 5
+    relax u->x: ∞ -> 1
+[step 1] select x (D=1) -> N' = {u, x}
+    relax x->w: 5 -> 4
+    relax x->y: ∞ -> 2
+[step 2] select v (D=2) -> N' = {u, x, v}
+    no distance improved
+[step 3] select y (D=2) -> N' = {u, x, v, y}
+    relax y->w: 4 -> 3
+    relax y->z: ∞ -> 4
+[step 4] select w (D=3) -> N' = {u, x, v, y, w}
+    no distance improved
+[step 5] select z (D=4) -> N' = {u, x, v, y, w, z}
+    no distance improved
++-------------+----------+------+------------------+
+| Destination | Next hop | Cost | Path             |
++-------------+----------+------+------------------+
+| v           | v        | 2    | u -> v           |
+| w           | x        | 3    | u -> x -> y -> w |
+| x           | x        | 1    | u -> x           |
+| y           | x        | 2    | u -> x -> y      |
+| z           | x        | 4    | u -> x -> y -> z |
++-------------+----------+------+------------------+
+dijkstra: 6 nodes settled, 10 edge relaxations, 49.8 µs
+
+BELLMAN-FORD WITH ITERATION TRACE FROM U
+
+routing> route bf u --trace
+== bellman-ford from u ==
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+| Iter | D(u),p(u) | D(v),p(v) | D(w),p(w) | D(x),p(x) | D(y),p(y) | D(z),p(z) | updates |
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+| init | 0,-       | ∞         | ∞         | ∞         | ∞         | ∞         | -       |
+| 1    | 0,-       | 2,u       | 3,y       | 1,u       | 2,x       | 4,y       | 9       |
+| 2    | 0,-       | 2,u       | 3,y       | 1,u       | 2,x       | 4,y       | 0       |
++------+-----------+-----------+-----------+-----------+-----------+-----------+---------+
+[iteration 1] 9 update(s)
+    relax u->v: ∞ -> 2
+    relax u->w: ∞ -> 5
+    relax u->x: ∞ -> 1
+    relax w->y: ∞ -> 6
+    relax w->z: ∞ -> 10
+    relax x->w: 5 -> 4
+    relax x->y: 6 -> 2
+    relax y->w: 4 -> 3
+    relax y->z: 10 -> 4
+[iteration 2] 0 update(s) -> no change, stop early
++-------------+----------+------+------------------+
+| Destination | Next hop | Cost | Path             |
++-------------+----------+------+------------------+
+| v           | v        | 2    | u -> v           |
+| w           | x        | 3    | u -> x -> y -> w |
+| x           | x        | 1    | u -> x           |
+| y           | x        | 2    | u -> x -> y      |
+| z           | x        | 4    | u -> x -> y -> z |
++-------------+----------+------+------------------+
+bellman-ford: 2 iterations, 40 edge relaxations, 46.5 µs
+
+BOTH ALGORITHMS MUST AGREE ON EVERY COST
+
+routing> compare u
++------+----------+--------------+---------------+---------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path | Cost check |
++------+----------+--------------+---------------+---------+------------+
+| u    | 0        | 0            | u             | u       | OK         |
+| v    | 2        | 2            | u-v           | u-v     | OK         |
+| w    | 3        | 3            | u-x-y-w       | u-x-y-w | OK         |
+| x    | 1        | 1            | u-x           | u-x     | OK         |
+| y    | 2        | 2            | u-x-y         | u-x-y   | OK         |
+| z    | 4        | 4            | u-x-y-z       | u-x-y-z | OK         |
++------+----------+--------------+---------------+---------+------------+
+dijkstra: 6 nodes settled, 10 edge relaxations, 16.7 µs
+bellman-ford: 2 iterations, 40 edge relaxations, 27.8 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.
+
+routing> route both u z
+== dijkstra from u ==
+u -> z: u -> x -> y -> z  (total cost 4)
+dijkstra: 6 nodes settled, 10 edge relaxations, 14.2 µs
+== bellman-ford from u ==
+u -> z: u -> x -> y -> z  (total cost 4)
+bellman-ford: 2 iterations, 40 edge relaxations, 26.3 µs

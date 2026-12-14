@@ -1,0 +1,7 @@
+## Scenario 2 - Link failure (x-y goes down)
+route dijkstra u z
+link del x y
+show
+route both u z --trace
+compare u
+route dijkstra u

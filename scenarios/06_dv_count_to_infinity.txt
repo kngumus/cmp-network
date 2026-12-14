@@ -1,0 +1,27 @@
+## Scenario 6 - Distributed distance vector: convergence and count-to-infinity
+## (centralised Bellman-Ford cannot show any of this)
+show
+dv start
+dv run --verbose
+dv show
+## Good news travels fast: x-y cost drops 4 -> 1
+dv link x y 1
+dv run --verbose
+dv check
+## Bad news travels slow: x-y cost rises 1 -> 60 (count-to-infinity)
+dv link x y 4
+dv run
+dv link x y 60
+dv run --verbose
+dv show
+dv check
+## Centralised algorithms on the same final topology answer instantly
+cost x y 60
+compare z
+## Same change with poisoned reverse
+cost x y 4
+dv start --poison
+dv run
+dv link x y 60
+dv run --verbose
+dv check

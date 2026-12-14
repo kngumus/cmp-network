@@ -1,0 +1,92 @@
+# topology: topologies/standard.json  |  script: scenarios/04_partition.txt
+
+SCENARIO 4 - NETWORK PARTITIONED INTO TWO SEGMENTS
+
+REMOVING EVERY LINK BETWEEN {U,V,W,X} AND {Y,Z}
+
+routing> link del x y
+link x-y removed
+
+routing> link del w y
+link w-y removed
+
+routing> link del w z
+link w-z removed
+
+routing> show
+Nodes (6): u, v, w, x, y, z
+Links (7):
++---+---+------+
+| A | B | Cost |
++---+---+------+
+| u | v | 2    |
+| u | w | 5    |
+| u | x | 1    |
+| v | w | 3    |
+| v | x | 2    |
+| w | x | 3    |
+| y | z | 2    |
++---+---+------+
+Connected components: 2
+  segment 1: {u, v, w, x}
+  segment 2: {y, z}
+
+routing> route both u z
+== dijkstra from u ==
+u -> z: UNREACHABLE (no path; nodes are in different segments)
+dijkstra: 4 nodes settled, 6 edge relaxations, 37.3 µs
+== bellman-ford from u ==
+u -> z: UNREACHABLE (no path; nodes are in different segments)
+bellman-ford: 2 iterations, 24 edge relaxations, 26.2 µs
+
+routing> route dijkstra u
+== dijkstra from u ==
++-------------+----------+------+-------------+
+| Destination | Next hop | Cost | Path        |
++-------------+----------+------+-------------+
+| v           | v        | 2    | u -> v      |
+| w           | x        | 4    | u -> x -> w |
+| x           | x        | 1    | u -> x      |
+| y           | -        | ∞    | UNREACHABLE |
+| z           | -        | ∞    | UNREACHABLE |
++-------------+----------+------+-------------+
+dijkstra: 4 nodes settled, 6 edge relaxations, 11.2 µs
+
+routing> route bf y
+== bellman-ford from y ==
++-------------+----------+------+-------------+
+| Destination | Next hop | Cost | Path        |
++-------------+----------+------+-------------+
+| u           | -        | ∞    | UNREACHABLE |
+| v           | -        | ∞    | UNREACHABLE |
+| w           | -        | ∞    | UNREACHABLE |
+| x           | -        | ∞    | UNREACHABLE |
+| z           | z        | 2    | y -> z      |
++-------------+----------+------+-------------+
+bellman-ford: 2 iterations, 4 edge relaxations, 21.3 µs
+
+routing> compare u
++------+----------+--------------+---------------+-------------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path     | Cost check |
++------+----------+--------------+---------------+-------------+------------+
+| u    | 0        | 0            | u             | u           | OK         |
+| v    | 2        | 2            | u-v           | u-v         | OK         |
+| w    | 4        | 4            | u-x-w         | u-x-w       | OK         |
+| x    | 1        | 1            | u-x           | u-x         | OK         |
+| y    | ∞        | ∞            | UNREACHABLE   | UNREACHABLE | OK         |
+| z    | ∞        | ∞            | UNREACHABLE   | UNREACHABLE | OK         |
++------+----------+--------------+---------------+-------------+------------+
+dijkstra: 4 nodes settled, 6 edge relaxations, 10.9 µs
+bellman-ford: 2 iterations, 24 edge relaxations, 21.3 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.
+
+HEALING THE PARTITION RESTORES REACHABILITY
+
+routing> link add w z 5
+link w-z added (cost 5)
+
+routing> route dijkstra u z
+== dijkstra from u ==
+u -> z: u -> x -> w -> z  (total cost 9)
+dijkstra: 6 nodes settled, 8 edge relaxations, 14.2 µs

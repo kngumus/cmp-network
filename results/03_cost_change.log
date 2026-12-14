@@ -1,0 +1,52 @@
+# topology: topologies/standard.json  |  script: scenarios/03_cost_change.txt
+
+SCENARIO 3 - LINK COST MODIFICATION
+
+routing> route dijkstra u w
+== dijkstra from u ==
+u -> w: u -> x -> y -> w  (total cost 3)
+dijkstra: 6 nodes settled, 10 edge relaxations, 40.0 µs
+
+W-Y BECOMES EXPENSIVE (CONGESTED LINK): PATH TO W MUST CHANGE
+
+routing> cost w y 10
+link w-y: cost 1 -> 10
+
+routing> route dijkstra u w
+== dijkstra from u ==
+u -> w: u -> x -> w  (total cost 4)
+dijkstra: 6 nodes settled, 10 edge relaxations, 17.0 µs
+
+routing> route dijkstra u z
+== dijkstra from u ==
+u -> z: u -> x -> y -> z  (total cost 4)
+dijkstra: 6 nodes settled, 10 edge relaxations, 14.2 µs
+
+X-Y ALSO DEGRADES
+
+routing> cost x y 7
+link x-y: cost 1 -> 7
+
+routing> route both u z
+== dijkstra from u ==
+u -> z: u -> x -> w -> z  (total cost 9)
+dijkstra: 6 nodes settled, 10 edge relaxations, 14.4 µs
+== bellman-ford from u ==
+u -> z: u -> x -> w -> z  (total cost 9)
+bellman-ford: 3 iterations, 60 edge relaxations, 66.0 µs
+
+routing> compare u
++------+----------+--------------+---------------+---------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path | Cost check |
++------+----------+--------------+---------------+---------+------------+
+| u    | 0        | 0            | u             | u       | OK         |
+| v    | 2        | 2            | u-v           | u-v     | OK         |
+| w    | 4        | 4            | u-x-w         | u-x-w   | OK         |
+| x    | 1        | 1            | u-x           | u-x     | OK         |
+| y    | 8        | 8            | u-x-y         | u-x-y   | OK         |
+| z    | 9        | 9            | u-x-w-z       | u-x-w-z | OK         |
++------+----------+--------------+---------------+---------+------------+
+dijkstra: 6 nodes settled, 10 edge relaxations, 13.3 µs
+bellman-ford: 3 iterations, 60 edge relaxations, 30.8 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.

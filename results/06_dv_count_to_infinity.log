@@ -1,0 +1,218 @@
+# topology: topologies/count_to_infinity.json  |  script: scenarios/06_dv_count_to_infinity.txt
+
+SCENARIO 6 - DISTRIBUTED DISTANCE VECTOR: CONVERGENCE AND COUNT-TO-INFINITY
+
+(CENTRALISED BELLMAN-FORD CANNOT SHOW ANY OF THIS)
+
+routing> show
+Nodes (3): x, y, z
+Links (3):
++---+---+------+
+| A | B | Cost |
++---+---+------+
+| x | y | 4    |
+| x | z | 50   |
+| y | z | 1    |
++---+---+------+
+Connected components: 1
+
+routing> dv start
+DV simulation started on a snapshot of the topology (poisoned reverse=off, infinity=56)
+
+routing> dv run --verbose
+[round 1] 6 message(s), 2 route change(s)
+    x: route to z: 50 via z -> 5 via y
+    z: route to x: 50 via x -> 5 via y
+[round 2] 4 message(s), 0 route change(s)
+converged after 2 round(s), 10 DV message(s); total rounds so far: 2
+
+routing> dv show
++-------------+-----+-----+-----+
+| node \ dest | x   | y   | z   |
++-------------+-----+-----+-----+
+| x           | 0,- | 4,y | 5,y |
+| y           | 4,x | 0,- | 1,z |
+| z           | 5,y | 1,y | 0,- |
++-------------+-----+-----+-----+
+
+GOOD NEWS TRAVELS FAST: X-Y COST DROPS 4 -> 1
+
+routing> dv link x y 1
+DV: link x-y -> 1; only x and y know about it yet
+
+routing> dv run --verbose
+[round 3] 4 message(s), 1 route change(s)
+    z: route to x: 5 via y -> 2 via y
+[round 4] 2 message(s), 0 route change(s)
+converged after 2 round(s), 6 DV message(s); total rounds so far: 4
+
+routing> dv check
+DV tables vs Dijkstra on the same topology: 0 wrong entr(y/ies) (converged)
+
+BAD NEWS TRAVELS SLOW: X-Y COST RISES 1 -> 60 (COUNT-TO-INFINITY)
+
+routing> dv link x y 4
+DV: link x-y -> 4; only x and y know about it yet
+
+routing> dv run
+[round 5] 4 message(s), 1 route change(s)
+[round 6] 2 message(s), 1 route change(s)
+[round 7] 2 message(s), 1 route change(s)
+[round 8] 2 message(s), 0 route change(s)
+converged after 4 round(s), 10 DV message(s); total rounds so far: 8
+
+routing> dv link x y 60
+DV: link x-y -> 60; only x and y know about it yet
+
+routing> dv run --verbose
+[round 9] 4 message(s), 1 route change(s)
+    z: route to x: 5 via y -> 7 via y
+[round 10] 2 message(s), 1 route change(s)
+    y: route to x: 6 via z -> 8 via z
+[round 11] 2 message(s), 1 route change(s)
+    z: route to x: 7 via y -> 9 via y
+[round 12] 2 message(s), 1 route change(s)
+    y: route to x: 8 via z -> 10 via z
+[round 13] 2 message(s), 1 route change(s)
+    z: route to x: 9 via y -> 11 via y
+[round 14] 2 message(s), 1 route change(s)
+    y: route to x: 10 via z -> 12 via z
+[round 15] 2 message(s), 1 route change(s)
+    z: route to x: 11 via y -> 13 via y
+[round 16] 2 message(s), 1 route change(s)
+    y: route to x: 12 via z -> 14 via z
+[round 17] 2 message(s), 1 route change(s)
+    z: route to x: 13 via y -> 15 via y
+[round 18] 2 message(s), 1 route change(s)
+    y: route to x: 14 via z -> 16 via z
+[round 19] 2 message(s), 1 route change(s)
+    z: route to x: 15 via y -> 17 via y
+[round 20] 2 message(s), 1 route change(s)
+    y: route to x: 16 via z -> 18 via z
+[round 21] 2 message(s), 1 route change(s)
+    z: route to x: 17 via y -> 19 via y
+[round 22] 2 message(s), 1 route change(s)
+    y: route to x: 18 via z -> 20 via z
+[round 23] 2 message(s), 1 route change(s)
+    z: route to x: 19 via y -> 21 via y
+[round 24] 2 message(s), 1 route change(s)
+    y: route to x: 20 via z -> 22 via z
+[round 25] 2 message(s), 1 route change(s)
+    z: route to x: 21 via y -> 23 via y
+[round 26] 2 message(s), 1 route change(s)
+    y: route to x: 22 via z -> 24 via z
+[round 27] 2 message(s), 1 route change(s)
+    z: route to x: 23 via y -> 25 via y
+[round 28] 2 message(s), 1 route change(s)
+    y: route to x: 24 via z -> 26 via z
+[round 29] 2 message(s), 1 route change(s)
+    z: route to x: 25 via y -> 27 via y
+[round 30] 2 message(s), 1 route change(s)
+    y: route to x: 26 via z -> 28 via z
+[round 31] 2 message(s), 1 route change(s)
+    z: route to x: 27 via y -> 29 via y
+[round 32] 2 message(s), 1 route change(s)
+    y: route to x: 28 via z -> 30 via z
+[round 33] 2 message(s), 1 route change(s)
+    z: route to x: 29 via y -> 31 via y
+[round 34] 2 message(s), 1 route change(s)
+    y: route to x: 30 via z -> 32 via z
+[round 35] 2 message(s), 1 route change(s)
+    z: route to x: 31 via y -> 33 via y
+[round 36] 2 message(s), 1 route change(s)
+    y: route to x: 32 via z -> 34 via z
+[round 37] 2 message(s), 1 route change(s)
+    z: route to x: 33 via y -> 35 via y
+[round 38] 2 message(s), 1 route change(s)
+    y: route to x: 34 via z -> 36 via z
+[round 39] 2 message(s), 1 route change(s)
+    z: route to x: 35 via y -> 37 via y
+[round 40] 2 message(s), 1 route change(s)
+    y: route to x: 36 via z -> 38 via z
+[round 41] 2 message(s), 1 route change(s)
+    z: route to x: 37 via y -> 39 via y
+[round 42] 2 message(s), 1 route change(s)
+    y: route to x: 38 via z -> 40 via z
+[round 43] 2 message(s), 1 route change(s)
+    z: route to x: 39 via y -> 41 via y
+[round 44] 2 message(s), 1 route change(s)
+    y: route to x: 40 via z -> 42 via z
+[round 45] 2 message(s), 1 route change(s)
+    z: route to x: 41 via y -> 43 via y
+[round 46] 2 message(s), 1 route change(s)
+    y: route to x: 42 via z -> 44 via z
+[round 47] 2 message(s), 1 route change(s)
+    z: route to x: 43 via y -> 45 via y
+[round 48] 2 message(s), 1 route change(s)
+    y: route to x: 44 via z -> 46 via z
+[round 49] 2 message(s), 1 route change(s)
+    z: route to x: 45 via y -> 47 via y
+[round 50] 2 message(s), 1 route change(s)
+    y: route to x: 46 via z -> 48 via z
+[round 51] 2 message(s), 1 route change(s)
+    z: route to x: 47 via y -> 49 via y
+[round 52] 2 message(s), 1 route change(s)
+    y: route to x: 48 via z -> 50 via z
+[round 53] 2 message(s), 1 route change(s)
+    z: route to x: 49 via y -> 50 via x
+[round 54] 2 message(s), 1 route change(s)
+    y: route to x: 50 via z -> 51 via z
+[round 55] 2 message(s), 0 route change(s)
+converged after 47 round(s), 96 DV message(s); total rounds so far: 55
+
+routing> dv show
++-------------+------+------+------+
+| node \ dest | x    | y    | z    |
++-------------+------+------+------+
+| x           | 0,-  | 51,z | 50,z |
+| y           | 51,z | 0,-  | 1,z  |
+| z           | 50,x | 1,y  | 0,-  |
++-------------+------+------+------+
+
+routing> dv check
+DV tables vs Dijkstra on the same topology: 0 wrong entr(y/ies) (converged)
+
+CENTRALISED ALGORITHMS ON THE SAME FINAL TOPOLOGY ANSWER INSTANTLY
+
+routing> cost x y 60
+link x-y: cost 4 -> 60
+
+routing> compare z
++------+----------+--------------+---------------+---------+------------+
+| Dest | Dijkstra | Bellman-Ford | Dijkstra path | BF path | Cost check |
++------+----------+--------------+---------------+---------+------------+
+| x    | 50       | 50           | z-x           | z-x     | OK         |
+| y    | 1        | 1            | z-y           | z-y     | OK         |
+| z    | 0        | 0            | z             | z       | OK         |
++------+----------+--------------+---------------+---------+------------+
+dijkstra: 3 nodes settled, 3 edge relaxations, 6.2 µs
+bellman-ford: 2 iterations, 8 edge relaxations, 11.7 µs
+result: costs identical
+note: equal-cost paths may legitimately differ between algorithms.
+
+SAME CHANGE WITH POISONED REVERSE
+
+routing> cost x y 4
+link x-y: cost 60 -> 4
+
+routing> dv start --poison
+DV simulation started on a snapshot of the topology (poisoned reverse=on, infinity=56)
+
+routing> dv run
+[round 1] 6 message(s), 2 route change(s)
+[round 2] 4 message(s), 0 route change(s)
+converged after 2 round(s), 10 DV message(s); total rounds so far: 2
+
+routing> dv link x y 60
+DV: link x-y -> 60; only x and y know about it yet
+
+routing> dv run --verbose
+[round 3] 4 message(s), 1 route change(s)
+    z: route to x: 5 via y -> 50 via x
+[round 4] 2 message(s), 1 route change(s)
+    y: route to x: 60 via x -> 51 via z
+[round 5] 2 message(s), 0 route change(s)
+converged after 3 round(s), 8 DV message(s); total rounds so far: 5
+
+routing> dv check
+DV tables vs Dijkstra on the same topology: 0 wrong entr(y/ies) (converged)

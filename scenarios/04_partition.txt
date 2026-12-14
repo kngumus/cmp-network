@@ -1,0 +1,13 @@
+## Scenario 4 - Network partitioned into two segments
+## Removing every link between {u,v,w,x} and {y,z}
+link del x y
+link del w y
+link del w z
+show
+route both u z
+route dijkstra u
+route bf y
+compare u
+## Healing the partition restores reachability
+link add w z 5
+route dijkstra u z

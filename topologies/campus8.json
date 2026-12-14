@@ -1,0 +1,17 @@
+{
+  "description": "8-router campus backbone with redundant paths",
+  "nodes": ["CORE1", "CORE2", "ENG", "SCI", "LAB", "ADMIN", "GUEST", "DC"],
+  "links": [
+    {"a": "CORE1", "b": "CORE2", "cost": 1},
+    {"a": "CORE1", "b": "ENG", "cost": 2},
+    {"a": "CORE1", "b": "SCI", "cost": 4},
+    {"a": "CORE2", "b": "SCI", "cost": 2},
+    {"a": "CORE2", "b": "LAB", "cost": 3},
+    {"a": "ENG", "b": "LAB", "cost": 6},
+    {"a": "CORE1", "b": "ADMIN", "cost": 3},
+    {"a": "CORE2", "b": "GUEST", "cost": 5},
+    {"a": "CORE1", "b": "DC", "cost": 2},
+    {"a": "CORE2", "b": "DC", "cost": 2},
+    {"a": "ADMIN", "b": "DC", "cost": 4}
+  ]
+}

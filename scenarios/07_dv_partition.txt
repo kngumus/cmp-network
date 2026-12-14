@@ -1,0 +1,15 @@
+## Scenario 7 - Partition under distance vector (counting up to "infinity")
+dv start --infinity 16
+dv run
+dv check
+dv link x y down
+dv link w y down
+dv link w z down
+dv run
+dv show
+dv check
+## Centralised view of the same partition: instantly UNREACHABLE
+link del x y
+link del w y
+link del w z
+route dijkstra u

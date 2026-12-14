@@ -1,0 +1,14 @@
+## Scenario 5 - Invalid input must be rejected without crashing
+link add u u 3
+link add u v 4
+link add u q -1
+link add u q abc
+link add u q nan
+cost u q 4
+link del u z
+route dijkstra nope
+route foo u
+node add bad!name
+load does_not_exist.json
+## The topology is unchanged after all errors
+compare u

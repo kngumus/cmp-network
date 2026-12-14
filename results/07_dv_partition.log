@@ -1,0 +1,81 @@
+# topology: topologies/standard.json  |  script: scenarios/07_dv_partition.txt
+
+SCENARIO 7 - PARTITION UNDER DISTANCE VECTOR (COUNTING UP TO "INFINITY")
+
+routing> dv start --infinity 16
+DV simulation started on a snapshot of the topology (poisoned reverse=off, infinity=16)
+
+routing> dv run
+[round 1] 20 message(s), 16 route change(s)
+[round 2] 20 message(s), 6 route change(s)
+[round 3] 13 message(s), 0 route change(s)
+converged after 3 round(s), 53 DV message(s); total rounds so far: 3
+
+routing> dv check
+DV tables vs Dijkstra on the same topology: 0 wrong entr(y/ies) (converged)
+
+routing> dv link x y down
+DV: link x-y -> down; only x and y know about it yet
+
+routing> dv link w y down
+DV: link w-y -> down; only w and y know about it yet
+
+routing> dv link w z down
+DV: link w-z -> down; only w and z know about it yet
+
+routing> dv run
+[round 4] 8 message(s), 11 route change(s)
+[round 5] 10 message(s), 10 route change(s)
+[round 6] 10 message(s), 10 route change(s)
+[round 7] 10 message(s), 10 route change(s)
+[round 8] 10 message(s), 10 route change(s)
+[round 9] 10 message(s), 10 route change(s)
+[round 10] 10 message(s), 8 route change(s)
+[round 11] 10 message(s), 6 route change(s)
+[round 12] 9 message(s), 6 route change(s)
+[round 13] 9 message(s), 5 route change(s)
+[round 14] 9 message(s), 5 route change(s)
+[round 15] 9 message(s), 3 route change(s)
+[round 16] 6 message(s), 2 route change(s)
+[round 17] 6 message(s), 1 route change(s)
+[round 18] 3 message(s), 0 route change(s)
+converged after 15 round(s), 129 DV message(s); total rounds so far: 18
+
+routing> dv show
++-------------+-----+-----+-----+-----+-----+-----+
+| node \ dest | u   | v   | w   | x   | y   | z   |
++-------------+-----+-----+-----+-----+-----+-----+
+| u           | 0,- | 2,v | 4,x | 1,x | ∞   | ∞   |
+| v           | 2,u | 0,- | 3,w | 2,x | ∞   | ∞   |
+| w           | 4,x | 3,v | 0,- | 3,x | ∞   | ∞   |
+| x           | 1,u | 2,v | 3,w | 0,- | ∞   | ∞   |
+| y           | ∞   | ∞   | ∞   | ∞   | 0,- | 2,z |
+| z           | ∞   | ∞   | ∞   | ∞   | 2,y | 0,- |
++-------------+-----+-----+-----+-----+-----+-----+
+
+routing> dv check
+DV tables vs Dijkstra on the same topology: 0 wrong entr(y/ies) (converged)
+
+CENTRALISED VIEW OF THE SAME PARTITION: INSTANTLY UNREACHABLE
+
+routing> link del x y
+link x-y removed
+
+routing> link del w y
+link w-y removed
+
+routing> link del w z
+link w-z removed
+
+routing> route dijkstra u
+== dijkstra from u ==
++-------------+----------+------+-------------+
+| Destination | Next hop | Cost | Path        |
++-------------+----------+------+-------------+
+| v           | v        | 2    | u -> v      |
+| w           | x        | 4    | u -> x -> w |
+| x           | x        | 1    | u -> x      |
+| y           | -        | ∞    | UNREACHABLE |
+| z           | -        | ∞    | UNREACHABLE |
++-------------+----------+------+-------------+
+dijkstra: 4 nodes settled, 6 edge relaxations, 16.2 µs
